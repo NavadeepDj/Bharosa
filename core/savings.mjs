@@ -3,11 +3,52 @@ import { promisify } from "node:util"
 import { fileURLToPath } from "node:url"
 
 const run = promisify(execFile)
+
+function calculateInterestFallback({
+  principal, annual_rate, inflation = 0, years = 1, compounds_per_year = 1, index_returns = null
+}) {
+  const start = Number(principal)
+  const rate = Number(annual_rate) / 100
+  const infl = Number(inflation) / 100
+  if (!Number.isFinite(start) || start < 0.01 || start > 1e12) throw new Error("Invalid principal")
+  if (!Number.isFinite(rate) || rate < 0 || rate > 1) throw new Error("Invalid rate")
+  if (!Number.isFinite(infl) || infl < -0.5 || infl > 1) throw new Error("Invalid inflation")
+  if (!Number.isInteger(years) || years < 1 || years > 60) throw new Error("Invalid years")
+  if (![1, 4, 12, 365].includes(compounds_per_year)) throw new Error("Invalid compounding")
+  const fmt = v => (Math.round((v + Number.EPSILON) * 100) / 100).toFixed(2)
+  const prices = (1 + infl) ** years
+  const end = start * (1 + rate / compounds_per_year) ** (years * compounds_per_year)
+  const result = {
+    interest: fmt(end - start),
+    balance: fmt(end),
+    purchasing_power: fmt(end / prices),
+    real_change: fmt(end / prices - start)
+  }
+  if (index_returns !== null) {
+    if (!Array.isArray(index_returns) || index_returns.length !== years) throw new Error("Invalid index_returns")
+    let value = start
+    for (const change of index_returns) {
+      const pct = Number(change)
+      if (!Number.isFinite(pct) || pct < -100 || pct > 200) throw new Error("Invalid index return")
+      value *= 1 + pct / 100
+    }
+    result.index_balance = fmt(value)
+    result.index_gain = fmt(value - start)
+    result.index_purchasing_power = fmt(value / prices)
+  }
+  return result
+}
+
 export async function calculateInterest(input, signal) {
   const script = fileURLToPath(new URL("./interest.py", import.meta.url))
-  const { stdout } = await run("python", ["-I", "-B", script, JSON.stringify(input)],
-    { signal, timeout: 4000, windowsHide: true })
-  return JSON.parse(stdout)
+  try {
+    const { stdout } = await run("python", ["-I", "-B", script, JSON.stringify(input)],
+      { signal, timeout: 4000, windowsHide: true })
+    return JSON.parse(stdout)
+  } catch (error) {
+    if (error?.code === "ENOENT") return calculateInterestFallback(input)
+    throw error
+  }
 }
 
 const banks = {
