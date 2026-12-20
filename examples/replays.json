@@ -1,0 +1,178 @@
+[
+  {
+    "scenario": "meera-v1",
+    "choice": "hold",
+    "reason": "certain",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 9500,
+        "gap": 500,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 7600,
+        "gap": 2400,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "recovery"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "hold",
+    "reason": "uncertain",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 9500,
+        "gap": 500,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 7600,
+        "gap": 2400,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "gap"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "hold",
+    "reason": "deadline",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 9500,
+        "gap": 500,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 7600,
+        "gap": 2400,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "access"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "hold",
+    "reason": "skip",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 9500,
+        "gap": 500,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 7600,
+        "gap": 2400,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "compare"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "sell",
+    "reason": "certain",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "recovery"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "sell",
+    "reason": "uncertain",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "gap"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "sell",
+    "reason": "deadline",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "access"
+  },
+  {
+    "scenario": "meera-v1",
+    "choice": "sell",
+    "reason": "skip",
+    "goal": 10000,
+    "day15": 8200,
+    "endings": [
+      {
+        "path": "rebound",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 9500
+      },
+      {
+        "path": "fall",
+        "value": 8200,
+        "gap": 1800,
+        "ifHeld": 7600
+      }
+    ],
+    "question": "compare"
+  }
+]

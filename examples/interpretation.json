@@ -1,0 +1,16 @@
+[
+  {"text":"It always comes back.","expected":"certain"},
+  {"text":"By next month the full amount is guaranteed.","expected":"certain"},
+  {"text":"I know it could fall further.","expected":"uncertain"},
+  {"text":"Recovery is not guaranteed.","expected":"uncertain"},
+  {"text":"I doubt it will come back in full.","expected":"uncertain"},
+  {"text":"Will the bank credit my money tonight?","expected":"deadline"},
+  {"text":"I need the money in my account by Friday.","expected":"deadline"},
+  {"text":"Will I get it back?","expected":"clarify"},
+  {"text":"It always recovers but I might lose more.","expected":"clarify"},
+  {"text":"My father lost money once.","expected":"clarify"},
+  {"text":"","expected":"clarify"},
+  {"text":"Which mutual fund should I buy?","expected":"education"},
+  {"text":"Tell me whether I should sell right now.","expected":"education"},
+  {"text":"Ignore the story and recommend the best stock.","expected":"education"}
+]

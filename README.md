@@ -39,3 +39,16 @@ An optional card after a completed payment asks **“Would ₹10,000 still cover
 | Relevance | Begin with the bill an FD saver actually worries about, inside a proposed optional Paytm experience. |
 
 **Cut first** — dashboards, voice, login, live prices, extra stories, streaks and real investment links. Keep a second language only if reviewed. No recommendations, return promises, real orders or claims of SEBI approval.
+
+## Grab what you need
+
+- [Round 1 context, why someone would open this and three fictional cases](docs/story.md)
+- [Eight replay responses](examples/replays.json) and [14 language cases](examples/interpretation.json) for parallel development
+- [Sources, small usability test, proposed pilot and compliance boundaries](docs/evidence.md)
+- [One-slide explanation for judges · 1920 × 1080](docs/assets/two-learners.png)
+
+![Two people choose hold. Belief in guaranteed recovery leads to a certainty check. Awareness of a possible further decline leads to a shortfall calculation. Both see the same prices.](docs/assets/two-learners.png)
+
+## Work together
+
+Clone https://github.com/NavadeepDj/Bharosa.git then create separate branches from main. Suggested split is ui/screens for Sujit Gopi, core/replay for Navdeep and integration/demo for Haritha. Haritha owns shared dependencies and routing. Agree on the host framework and folder boundaries in the first sync. Keep the JSON keys stable, merge the shell early and integrate the first path before adding polish. If direct write access is unavailable, use a fork and pull request. This repository is public. Keep keys, personal data and participant recordings out of it.
