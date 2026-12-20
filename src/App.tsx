@@ -54,11 +54,25 @@ const scenes = [
 
 function StoryPreview() {
   const [page, setPage] = useState(0)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const paused = hovered || focused
+
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setTimeout(() => setPage((page + 1) % scenes.length), 3000)
+    return () => window.clearTimeout(timer)
+  }, [page, paused])
+
   const { title, amount, caption, icon: Icon } = scenes[page]
   return (
     <figure
       className="preview"
       data-page={page}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       aria-label="Fictional ₹500 fund example with two alternative endings"
     >
       <div className="stage">
@@ -86,7 +100,7 @@ function StoryPreview() {
         >
           <ArrowLeft size={19} />
         </button>
-        <span aria-live="polite">
+        <span aria-live={paused ? "polite" : "off"}>
           <b>0{page + 1} / 03</b> {caption}
         </span>
         <button
