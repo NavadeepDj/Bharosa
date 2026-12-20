@@ -1,5 +1,9 @@
 # Bharosa
 
+[Local text and optional voice practice](core/README.md) · [Environment template](.env.example)
+
+**Core prototype update** — [Run the AI coach and tests](core/README.md). The personalised path now requires a model for discovery, interpretation, planning and teach-back. The original five-hour brief below describes the fixed practice baseline. Its manual fallback, one-label model contract and two-ending limit apply to that baseline. In coaching, Meera's two prices stay fixed and the model selects a separate follow-up exercise. The Paytm surface and mobile integration remain proposed.
+
 **Can I count on ₹10,000 when my course fee is due?** A short, fictional rehearsal for people who trust FDs or gold and feel unsure about mutual funds. Paytm Build for India AI Hackathon · Investments & Wealth · Team IDK
 
 Round 1 called this **BeforeInvest**. Use **Bharosa** in the demo. This repo starts with the team's design and build brief. No app has been shipped in this handoff.

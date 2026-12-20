@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bharosa · Practice</title>
+<style>
+*{box-sizing:border-box}body{background:#f9f6ed;color:#123f3b;font:17px/1.5 system-ui;margin:0}
+main{max-width:620px;margin:auto;padding:1.3rem}header{display:flex;align-items:center;justify-content:space-between}
+h1{font:normal 2rem/1.2 Georgia,serif}button,textarea{font:inherit;border:1px solid #34635b;border-radius:12px;padding:12px 16px;margin:5px 4px 5px 0;color:inherit;background:white;min-height:48px}
+button{cursor:pointer}button:hover{background:#dcece4}button:disabled{opacity:.5}
+.primary{background:#154f47;color:white}.primary:hover{background:#24675d}
+textarea{width:100%}article{background:white;padding:1rem;border-left:4px solid #d68f3f;margin:1rem 0}
+a,small{color:#37635e}small{display:block}#notice{color:#824018}p{margin:.5rem 0}
+</style>
+<main>
+<header><b>Bharosa</b><small>Practice • fictional money</small><button id="exit">Exit</button></header>
+<section id="cards"></section>
+<h1 id="prompt" tabindex="-1">What’s on your mind about investing?</h1>
+<div id="controls"></div>
+<p id="notice" role="status"></p>
+<hr>
+<small>Use fictional lines only. Typed answers go to the configured AI service. Leave out personal and account details. No money moves here.</small>
+<small id="privacy" hidden>Voice is optional. Stopping a recording sends up to 20 seconds of audio to ElevenLabs. Check the transcript before submitting. Listen sends the coach’s explanation and question for AI narration. Provider charges may apply.</small>
+</main>
+<script type="module" src="/practice.js"></script>
+</html>
