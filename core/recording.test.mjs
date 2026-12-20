@@ -38,7 +38,7 @@ test("Exit during recording stops the simulated microphone without uploading", a
   const buttons = []
   context.document.getElementById("controls").append = b => buttons.push(b)
   await runInNewContext("(async () => {" + source + "\n})()", context)
-  await buttons.find(b => b.textContent === "Try a story").onclick()
+  await buttons.find(b => b.textContent === "Start guided practice").onclick()
   await buttons.find(b => b.textContent === "Record a reply").onclick()
   elements.get("exit").onclick()
   await new Promise(resolve => setImmediate(resolve))

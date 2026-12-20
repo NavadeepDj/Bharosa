@@ -40,6 +40,7 @@ type FlowStep =
   | 'outcomes'
   | 'check'
   | 'transfer'
+  | 'reflect'
   | 'finish'
 
 const SAMPLE_THOUGHTS = [
@@ -151,7 +152,8 @@ export function BharosaRehearsal({
     else if (step === 'outcomes') setStep('reason')
     else if (step === 'check') setStep('outcomes')
     else if (step === 'transfer') setStep('check')
-    else if (step === 'finish') setStep('transfer')
+    else if (step === 'reflect') setStep('transfer')
+    else if (step === 'finish') setStep('reflect')
   }
 
   const currentReplay =
@@ -193,6 +195,7 @@ export function BharosaRehearsal({
     outcomes: 4,
     check: 5,
     transfer: 5,
+    reflect: 5,
     finish: 6,
   }
   const activeStepNumber = stepIndexMap[step]
@@ -403,7 +406,7 @@ export function BharosaRehearsal({
                 What went through your mind?
               </CardTitle>
               <CardDescription>
-                Leave out names and account details.
+                Use fictional details. You can correct the suggested meaning.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -470,8 +473,8 @@ export function BharosaRehearsal({
                 {interpreted === 'education'
                   ? 'We can explain how funds work'
                   : showManualChoices
-                    ? 'Pick the closest reason'
-                    : 'Did you mean this?'}
+                    ? 'Which comes closest?'
+                    : 'Did I understand you?'}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -503,7 +506,7 @@ export function BharosaRehearsal({
                   <div className="space-y-4">
                     <div className="rounded-xl border border-[#c9c6ba] bg-[#f1eee4] p-4">
                       <p className="text-xs font-medium text-[#54544b]">
-                        Confirm your reasoning
+                        You can change this
                       </p>
                       <p className="mt-1 text-base font-semibold text-[#151612]">
                         “{REASON_META[interpreted].confirmSentence}”
@@ -565,7 +568,7 @@ export function BharosaRehearsal({
                     : 'Choice: Sell all units'}
                 </Badge>
                 <span className="text-xs font-medium text-[#54544b] tabular-nums">
-                  Goal: ₹10,000
+                  Day 30 fee · ₹10,000
                 </span>
               </div>
               <CardTitle className="text-xl">
@@ -584,8 +587,8 @@ export function BharosaRehearsal({
                   >
                     <p className="text-xs font-semibold uppercase tracking-wide text-[#54544b]">
                       {ending.path === 'rebound'
-                        ? 'Path A · Rebound'
-                        : 'Path B · Further fall'}
+                        ? 'Partial rebound'
+                        : 'Further fall'}
                     </p>
                     <p className="mt-1.5 text-2xl font-bold text-[#151612] tabular-nums">
                       ₹{ending.value.toLocaleString('en-IN')}
@@ -597,7 +600,7 @@ export function BharosaRehearsal({
                       />
                     </div>
                     <p className="mt-1.5 text-sm font-medium text-[#793518] tabular-nums">
-                      ₹{ending.gap.toLocaleString('en-IN')} short of fee
+                      ₹{ending.gap.toLocaleString('en-IN')} short of ₹10,000
                     </p>
                     {currentReplay.choice === 'sell' && (
                       <p className="mt-2 border-t border-[#c9c6ba] pt-2 text-xs text-[#54544b] tabular-nums">
@@ -609,7 +612,17 @@ export function BharosaRehearsal({
                 ))}
               </div>
 
-              <p className="text-xs text-[#54544b]">{REPO_QUOTES.disclaimer}</p>
+              <p className="text-sm">
+                Both examples leave a gap. Other outcomes are possible.
+              </p>
+              <p className="timing">
+                <b>When can Meera use the money?</b>{' '}
+                {currentReplay.choice === 'sell'
+                  ? 'The ₹8,200 is fictional sale proceeds. '
+                  : ''}
+                Selling and receiving cash are separate steps. Check the
+                scheme’s payout terms.
+              </p>
 
               <div className="flex flex-col gap-2.5">
                 <Button
@@ -684,14 +697,20 @@ export function BharosaRehearsal({
               )}
 
               {checkStatus === 'wrong' && (
-                <div className="rounded-xl border border-[#e9ad91] bg-[#ffe2cd]/60 p-3.5 text-sm text-[#793518]">
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#e9ad91] bg-[#ffe2cd]/60 p-3.5 text-sm text-[#793518]"
+                >
                   <p className="font-semibold">Not quite — try again.</p>
                   <p className="mt-1">{reasonMeta.wrongHint}</p>
                 </div>
               )}
 
               {checkStatus === 'correct' && (
-                <div className="rounded-xl border border-[#c9c6ba] bg-[#e8e5d9] p-3.5 text-sm text-[#151612]">
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#c9c6ba] bg-[#e8e5d9] p-3.5 text-sm text-[#151612]"
+                >
                   <p className="flex items-center gap-1.5 font-semibold">
                     <CheckCircle2 className="h-4 w-4" />
                     {reasonMeta.feedback}
@@ -790,7 +809,10 @@ export function BharosaRehearsal({
               </div>
 
               {transferStatus === 'wrong' && (
-                <div className="rounded-xl border border-[#e9ad91] bg-[#ffe2cd]/60 p-3.5 text-sm text-[#793518]">
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#e9ad91] bg-[#ffe2cd]/60 p-3.5 text-sm text-[#793518]"
+                >
                   <p className="font-semibold">
                     Check both answers and try again.
                   </p>
@@ -802,7 +824,10 @@ export function BharosaRehearsal({
               )}
 
               {transferStatus === 'correct' && (
-                <div className="rounded-xl border border-[#c9c6ba] bg-[#e8e5d9] p-3.5 text-sm text-[#151612]">
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#c9c6ba] bg-[#e8e5d9] p-3.5 text-sm text-[#151612]"
+                >
                   <p className="flex items-center gap-1.5 font-semibold">
                     <CheckCircle2 className="h-4 w-4" />
                     ₹300 is missing, and waiting does not guarantee full
@@ -824,7 +849,7 @@ export function BharosaRehearsal({
                 <Button
                   type="button"
                   className="w-full"
-                  onClick={() => setStep('finish')}
+                  onClick={() => setStep('reflect')}
                 >
                   Continue
                 </Button>
@@ -833,21 +858,49 @@ export function BharosaRehearsal({
           </>
         )}
 
-        {/* Screen 6: Leave with one useful fact */}
+        {step === 'reflect' && (
+          <>
+            <CardHeader>
+              <CardTitle>What would you tell a friend?</CardTitle>
+              <CardDescription>
+                “If I don’t sell, I haven’t lost anything.”
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <label htmlFor="reflection">
+                What can happen to the value of the units?
+              </label>
+              <textarea
+                id="reflection"
+                rows={3}
+                maxLength={160}
+                placeholder="Optional · Only for you"
+              />
+              <p className="text-sm">
+                Your note stays here and clears when you leave this step.
+              </p>
+              <Button className="w-full" onClick={() => setStep('finish')}>
+                See the takeaway
+              </Button>
+            </CardContent>
+          </>
+        )}
         {step === 'finish' && (
           <>
             <CardHeader className="space-y-2 pb-3">
               <Badge variant="secondary" className="w-fit">
                 <HelpCircle className="h-3.5 w-3.5" />
-                One useful fact
+                What you can check next time
               </Badge>
               <CardTitle className="font-serif text-xl leading-snug text-[#151612]">
-                “{REPO_QUOTES.leaveWithFact}”
+                Holding keeps the units. Their value can still fall.
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm leading-relaxed text-[#54544b]">
-                {REPO_QUOTES.criticalPromise}
+                Compare the amount available with the bill due on that date.
+                Then check when the bank would credit the proceeds. Keeping
+                savings accessible is a valid choice.
               </p>
               <div className="flex flex-col gap-2.5">
                 <Button
@@ -871,7 +924,7 @@ export function BharosaRehearsal({
                   type="button"
                   variant="ghost"
                   className="w-full"
-                  onClick={() => resetAll('invite')}
+                  onClick={() => resetAll('dismissed')}
                 >
                   Finish
                 </Button>

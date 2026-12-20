@@ -49,7 +49,7 @@ export function SavingsVsFundExplorer() {
                   type="button"
                   variant={amount === preset ? 'default' : 'outline'}
                   onClick={() => setAmount(preset)}
-                  className="tabular-nums"
+                  className="tabular-nums px-3"
                 >
                   ₹{preset.toLocaleString('en-IN')}
                 </Button>
@@ -64,7 +64,7 @@ export function SavingsVsFundExplorer() {
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 aria-label="Fictional amount slider"
-                className="h-2 w-full max-w-md cursor-pointer appearance-none rounded-full bg-[#c9c6ba] accent-[#151612]"
+                className="h-12 w-full max-w-md cursor-pointer accent-[#151612]"
               />
             </div>
           </div>
