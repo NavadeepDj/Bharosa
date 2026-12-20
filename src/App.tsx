@@ -1,3 +1,4 @@
+import { Market } from './Market'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -155,6 +156,7 @@ function Home() {
             <a href="#questions">Explore</a>
             <a href="#rehearsal">Practice</a>
             <a href="#comparison">Savings vs. funds</a>
+            <a href="#rates">Bank rates &amp; NAV</a>
             <a href="#about" onClick={() => setAbout(true)}>
               About Bharosa
             </a>
@@ -273,6 +275,7 @@ function Home() {
           </div>
         </section>
 
+        <Market />
         <div className="aboutBar wrap" id="about">
           <button
             aria-expanded={about}

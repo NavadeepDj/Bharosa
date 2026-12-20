@@ -1,4 +1,5 @@
 import { createServer } from "node:http"
+import { marketResponse } from "./market.mjs"
 import { randomUUID } from "node:crypto"
 import { readFileSync, existsSync } from "node:fs"
 import { runCoach } from "./coach.mjs"
@@ -74,6 +75,7 @@ export function practiceServer({ model, voice, history = false }) {
     }
     if (req.method !== "POST" || req.headers.origin !== "http://" + host) return fail(403)
     try {
+      if (req.url === "/market") return send(await marketResponse(req))
       if (req.url === "/config") return send({ model: !!model, mic: !!voice, speaker: !!voice?.speak, ...(agentId && { live: true }) })
       if (agentId && req.url === "/voice-session") return send(await connectAgent())
       if (agentId && req.url.startsWith("/exercise/")) return send(await voiceTool(req.url.slice(10)))

@@ -1,5 +1,15 @@
 # Bharosa
 
+## Bank rates and mutual fund data
+
+Run the built site through the local Node server below and open [Bank rates & NAV](http://127.0.0.1:8787/#rates). Select Fixed deposits or Savings accounts, search the directory, then select up to two banks. The optional term filter takes whole days. Compare matching customer types, amount slabs and terms. Check the effective date and source verification date separately.
+
+[Data: RateScan.in](https://ratescan.in/) · [API coverage and licence](https://ratescan.in/api/) · [Schema](https://ratescan.in/api/v1/openapi.json). Without a key the public feed covers public-sector FDs. For savings and broader coverage set `RATESCAN_API_KEY` in the server's ignored .env to an authorised commercial key and restart Node. A developer key does not unlock commercial endpoints. No key is sent to the browser or MFapi. The dashboard uses the directory and individual bank records for full slabs. The optional bulk and savings summary actions require commercial access. The summary alone cannot represent every bank.
+
+The Mutual funds tab uses [MFapi](https://www.mfapi.in/) for paginated listings, name search, latest published NAV and date-range history. Confirm the scheme code and plan. An old NAV can belong to an inactive scheme. The provider data is separate from fictional practice. Responses are cached in memory for 15 minutes. Review data rights, permissions and educational-use rules before public deployment.
+
+The private agent uses the published_data client tool. For a previous Bharosa agent missing this tool, run `node --env-file=.env core/connect-market.mjs` once with agent and tool management permissions. This updates the remote agent. New agents provisioned with core/agent.mjs include the tool. Voice summaries limit the number of records. Use the dashboard for full details.
+
 ## Run the live voice agent
 
 Use Node 24.5+ with npm, Python 3.11+ available as `python` for savings calculations, and a browser with a microphone. From the repository root in PowerShell, run
