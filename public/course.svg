@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+<defs>
+ <linearGradient id="sun" x2=".25" y2="1"><stop stop-color="#fce8bc"/><stop offset="1" stop-color="#f9cf9a"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#f8ac3f"/><stop offset=".4" stop-color="#ffdf85"/><stop offset="1" stop-color="#ed8b33"/></linearGradient>
+ <pattern id="page" width="10" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h10" stroke="#e6c49c"/></pattern>
+ <g id="ring" stroke="#173e3b" stroke-width="10" stroke-linecap="round"><path d="M0 0v-35"/><path d="M-2 -6v-25" stroke="#709086" stroke-width="3"/></g>
+ <g id="coin" stroke="#ac5e1b" stroke-width="2"><rect width="94" height="19" rx="7" fill="url(#gold)"/><ellipse cx="47" cy="5" rx="46" ry="6" fill="#ffdb76"/></g>
+ <path id="spark" d="M0-21Q2-2 16 0Q2 2 0 21Q-2 2-16 0Q-2-2 0-21" fill="#df843b"/>
+ <filter id="grain"><feTurbulence baseFrequency=".66" numOctaves="3" stitchTiles="stitch"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+</defs>
+<style>
+@media(prefers-reduced-motion:no-preference){
+.light{animation:shine 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.leaves{animation:sway 5s ease-in-out infinite alternate;transform-origin:480px 354px}
+@keyframes shine{to{transform:scale(.64) rotate(18deg);opacity:.55}}
+@keyframes sway{to{transform:rotate(3deg)}}}
+</style>
+<circle cx="300" cy="222" r="199" fill="url(#sun)"/>
+<ellipse cx="304" cy="420" rx="270" ry="19" fill="#e7dfc9"/>
+<g class="leaves">
+<path d="M466 343C408 217 494 198 489 126Q566 223 466 343M485 353Q486 242 571 227Q575 298 485 353" fill="#438475"/>
+<path d="M476 369Q451 300 397 255Q484 251 476 369M478 376Q518 311 573 324Q536 381 478 376" fill="#174e49"/>
+<path d="M470 375Q466 306 496 188M477 373Q503 302 549 255M477 372L544 336" fill="none" stroke="#aac394" stroke-width="3"/>
+</g>
+<g stroke="#163f3d" stroke-linejoin="round" stroke-width="3">
+<g transform="translate(138 99) rotate(-6 160 125)">
+<path d="M300 20L357 272H249Z" fill="#993e26"/>
+<rect x="7" y="8" width="305" height="264" rx="19" fill="#c9824c"/>
+<rect width="305" height="264" rx="19" fill="#fffdf1"/>
+<path d="M0 66V19Q0 0 19 0H286Q305 0 305 19V66Z" fill="#eb7951"/>
+<use href="#ring" x="41" y="21"/><use href="#ring" x="115" y="21"/><use href="#ring" x="190" y="21"/><use href="#ring" x="263" y="21"/>
+<g fill="#153e3c" stroke="none" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700">
+<text x="152" y="112" font-size="19" letter-spacing="3">DAY 30</text>
+<text x="152" y="181" font-size="61" letter-spacing="-2">₹10,000</text>
+<text x="152" y="226" font-size="23" font-weight="500">Course fee due</text></g>
+<path d="M43 191Q150 183 259 193" stroke="#eb7951" stroke-linecap="round" fill="none" stroke-width="5"/>
+</g>
+<g transform="translate(123 364)">
+<path d="M311 0H5C-29 0-29 55 5 55H311Z" fill="#19736b"/>
+<path d="M312 8H17Q-9 27 17 47H312Q302 28 312 8" fill="#fff1d1"/>
+<path d="M305 12H20V44H305Z" fill="url(#page)" stroke="none"/>
+<path d="M216 12v58l16-13 16 13V12" fill="#ea734b"/>
+</g>
+<g transform="translate(38 324) rotate(-9) scale(.80)">
+<path fill="#10433f" d="M10 12V61Q80 93 150 61V12"/>
+<path fill="#21635e" d="M-31 5L80-44 197 5 80 50Z"/>
+<path d="M80 4L4 18V90" fill="none" stroke="#f1ae42" stroke-width="6"/>
+<path d="M-5 106L0 78Q4 68 9 78L14 106Z" fill="#ffc455"/>
+<ellipse cx="80" cy="4" rx="10" ry="6" fill="#ffc455"/>
+</g></g>
+<g transform="translate(439 400)"><use href="#coin"/><use href="#coin" x="3" y="-15"/><use href="#coin" y="-30"/><use href="#coin" x="-4" y="-45"/><use href="#coin" y="-60"/></g>
+<g transform="translate(427 380) rotate(12)"><circle r="52" fill="#e88d2d" stroke="#a75b1c" stroke-width="3"/><circle cx="-5" r="51" fill="#ffda70" stroke="#b66b23" stroke-width="2"/><circle cx="-5" r="41" fill="#ffbe45" stroke="#fff1a6" stroke-width="3"/><text x="-25" y="23" font-family="Segoe UI,sans-serif" font-size="64" font-weight="700" fill="#874719">₹</text></g>
+<use class="light" href="#spark" x="77" y="158"/><use href="#spark" x="501" y="68" class="light"/><use href="#spark" transform="translate(110 96) scale(.55)"/>
+<circle cx="534" cy="108" r="5" fill="#eaaa44"/><circle cx="48" cy="213" r="6" fill="#68a195"/>
+<circle cx="300" cy="222" r="199" filter="url(#grain)" opacity=".055" style="mix-blend-mode:multiply"/>
+</svg>
