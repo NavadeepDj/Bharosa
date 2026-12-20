@@ -12,20 +12,20 @@ import {
 } from '@/components/ui/card'
 import { REPO_QUOTES } from '@/data/repo-quotes'
 
-const AMOUNT_PRESETS = [5000, 10000, 25000, 50000] as const
+const AMOUNT_PRESETS = [500, 1000, 5000, 10000, 25000, 50000] as const
 
 type HorizonMode = '30d' | '3y'
 
 export function SavingsVsFundExplorer() {
-  const [amount, setAmount] = useState<number>(10000)
+  const [amount, setAmount] = useState<number>(500)
   const [horizon, setHorizon] = useState<HorizonMode>('30d')
 
   const days = horizon === '30d' ? 30 : 365 * 3
   const savingsInterest = Math.round(amount * 0.03 * (days / 365) * 100) / 100
   const savingsTotal = Math.round((amount + savingsInterest) * 100) / 100
 
-  const reboundExample = Math.round(amount * 0.95)
-  const fallExample = Math.round(amount * 0.76)
+  const gainExample = Math.round(amount * 1.1)
+  const fallExample = Math.round(amount * 0.8)
 
   return (
     <div className="space-y-6">
@@ -58,9 +58,9 @@ export function SavingsVsFundExplorer() {
             <div className="pt-1">
               <input
                 type="range"
-                min={5000}
+                min={500}
                 max={50000}
-                step={1000}
+                step={500}
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 aria-label="Fictional amount slider"
@@ -86,7 +86,7 @@ export function SavingsVsFundExplorer() {
               >
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarClock className="h-4 w-4" />
-                  30 days (Bill due)
+                  30 days
                 </span>
               </button>
               <button
@@ -99,7 +99,7 @@ export function SavingsVsFundExplorer() {
                     : 'text-[#54544b] hover:text-[#151612]'
                 }`}
               >
-                3+ years (Long-term)
+                3 years
               </button>
             </div>
           </div>
@@ -160,8 +160,8 @@ export function SavingsVsFundExplorer() {
                 <ArrowDownRight className="mt-0.5 h-4 w-4 shrink-0 text-[#793518]" />
                 <span>
                   {horizon === '30d'
-                    ? `Gains ₹${savingsInterest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} in 30 days—leaving long-term money idle.`
-                    : `Only adds ₹${savingsInterest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} over 3 years at 3% simple interest, which can trail inflation.`}
+                    ? 'Having money available for a bill matters too.'
+                    : 'If prices rise faster than savings, the balance may buy less over time.'}
                 </span>
               </li>
             </ul>
@@ -186,23 +186,19 @@ export function SavingsVsFundExplorer() {
               “{REPO_QUOTES.whyConsiderFund}”
             </blockquote>
 
+            <p className="text-base tabular-nums" aria-live="polite">
+              After {horizon === '30d' ? '30 days' : '3 years'}, a fictional 10% total gain leaves <strong>₹{gainExample.toLocaleString('en-IN')}</strong>.
+              A 20% total loss leaves <strong>₹{fallExample.toLocaleString('en-IN')}</strong>.
+              These examples show the same two changes over either period. They don’t estimate the odds.
+            </p>
             {horizon === '30d' ? (
               <div className="rounded-lg border border-[#e9ad91] bg-[#ffe2cd]/60 p-4 space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#793518]">
-                  Short-term bill warning (Meera-style bad month)
+                  What if a bill is due?
                 </p>
                 <p className="text-sm text-[#151612] tabular-nums">
-                  On a fixed 30-day due date,{' '}
-                  <strong>₹{amount.toLocaleString('en-IN')}</strong> could dip
-                  to{' '}
-                  <strong>
-                    <AnimatedRupee value={reboundExample} />
-                  </strong>{' '}
-                  or{' '}
-                  <strong>
-                    <AnimatedRupee value={fallExample} />
-                  </strong>{' '}
-                  — leaving your bill short.
+                  The lower ending leaves a ₹{(amount - fallExample).toLocaleString('en-IN')} gap.
+                  When sale proceeds reach your bank is a separate question.
                 </p>
               </div>
             ) : (
@@ -222,8 +218,7 @@ export function SavingsVsFundExplorer() {
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#151612]" />
                 <span>
-                  Participates in the growth of businesses rather than earning
-                  fixed low savings interest.
+                  The value of shares can rise as businesses grow.
                 </span>
               </li>
               <li className="flex items-start gap-2">

@@ -4,5 +4,6 @@ __pycache__/
 !.env.example
 node_modules/
 dist/
+/Bharosa-UX-Handoff.zip
 *.log
 docs/source/
