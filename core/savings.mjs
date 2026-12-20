@@ -49,11 +49,38 @@ export function createRateLookup(request = fetch, now = Date.now) {
 
 export const lookupRate = createRateLookup()
 
-export async function savingsCards(bank, lookup, signal) {
+function normalizeOptions(bank, options = {}) {
+  if (options == null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("Invalid practice options")
+  }
+  const { amount = 1000, years = 1, rate: customRate } = options
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 100 || amount > 10000000) {
+    throw new RangeError("Amount outside supported illustration range")
+  }
+  if (!Number.isInteger(years) || years < 1 || years > 30) {
+    throw new RangeError("Years outside supported illustration range")
+  }
+  if (customRate !== undefined) {
+    if (bank !== "example") throw new RangeError("Custom rate is only valid for example illustrations")
+    if (typeof customRate !== "number" || !Number.isFinite(customRate) || customRate < 0 || customRate > 25) {
+      throw new RangeError("Rate outside supported illustration range")
+    }
+  }
+  return { principal: Math.round(amount * 100) / 100, years, customRate }
+}
+
+function formatRupees(value) {
+  return "₹" + (Number.isInteger(value)
+    ? value.toLocaleString("en-IN")
+    : value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+}
+
+export async function savingsCards(bank, lookup, signal, options = {}) {
+  const { principal, years, customRate } = normalizeOptions(bank, options)
   const cards = []
-  let rate = "3"
+  let rate = customRate !== undefined ? String(customRate) : "3"
   let frequency = 1
-  let basis = "Fictional savings rate"
+  let basis = customRate !== undefined ? "Using the stated rate as an illustration" : "Fictional savings rate"
   if (bank !== "example") {
     const spec = banks[bank]
     if (!Object.hasOwn(banks, bank)) throw new RangeError("Unsupported bank")
@@ -73,18 +100,38 @@ export async function savingsCards(bank, lookup, signal) {
     }
   }
   try {
-    const input = { principal: 1000, annual_rate: rate, inflation: 7, compounds_per_year: frequency }
-    const [result, fall] = await Promise.all([10, -10].map(change =>
-      calculateInterest({ ...input, index_returns: [change] }, signal)))
+    const input = { principal, annual_rate: rate, inflation: 7, years, compounds_per_year: frequency }
+    const upPath = Array(years).fill(10)
+    const downPath = years === 1 ? [-10] : [-15, ...Array(years - 1).fill(5)]
+    const [result, fall] = await Promise.all([upPath, downPath].map(path =>
+      calculateInterest({ ...input, index_returns: path }, signal)))
     const period = { 1: "annually", 4: "quarterly", 365: "daily" }[frequency]
-    cards.push({ message: basis + " • " + rate + "% compounded " + period +
-      ". Over one year, ₹1,000 earns about ₹" + result.interest + ", leaving ₹" + result.balance +
-      ". If prices rose by an imaginary 7%, that would buy what ₹" + result.purchasing_power +
-      " buys today. This illustration ignores fees, taxes and changes in the balance." })
-    cards.push({ message: "Same ₹1,000, same year. In two made-up equity index scenarios, a 10% rise leaves ₹" +
-      result.index_balance + " and a 10% fall leaves ₹" + fall.index_balance +
-      " before costs. Neither outcome has an assigned probability. An index fund aims to follow an index and can lag it.",
-      source: "https://investor.sebi.gov.in/index_mutual_fund.html", label: "SEBI • Index funds" })
+    const amountLabel = formatRupees(principal)
+    if (years === 1 && principal === 1000 && customRate === undefined) {
+      cards.push({ message: basis + " • " + rate + "% compounded " + period +
+        ". Over one year, ₹1,000 earns about ₹" + result.interest + ", leaving ₹" + result.balance +
+        ". If prices rose by an imaginary 7%, that would buy what ₹" + result.purchasing_power +
+        " buys today. This illustration ignores fees, taxes and changes in the balance." })
+      cards.push({ message: "Same ₹1,000, same year. In two made-up equity index scenarios, a 10% rise leaves ₹" +
+        result.index_balance + " and a 10% fall leaves ₹" + fall.index_balance +
+        " before costs. Neither outcome has an assigned probability. An index fund aims to follow an index and can lag it.",
+        source: "https://investor.sebi.gov.in/index_mutual_fund.html", label: "SEBI • Index funds" })
+    } else {
+      const horizon = years === 1 ? "one year" : years + " years"
+      cards.push({ message: basis + " • " + rate + "% compounded " + period +
+        ". Over " + horizon + ", " + amountLabel + " earns about ₹" + result.interest + ", leaving ₹" + result.balance +
+        ". If prices rose by an imaginary 7% a year, that would buy what ₹" + result.purchasing_power +
+        " buys today. This illustration ignores fees, taxes and changes in the balance." })
+      const scenarioSummary = years === 1
+        ? "a 10% rise leaves ₹" + result.index_balance + " (buying power ₹" + result.index_purchasing_power +
+          ") and a 10% fall leaves ₹" + fall.index_balance + " (buying power ₹" + fall.index_purchasing_power + ")"
+        : "a steady 10% annual rise leaves ₹" + result.index_balance + " (buying power ₹" + result.index_purchasing_power +
+          ") and an early 15% drop followed by 5% annual recovery leaves ₹" + fall.index_balance +
+          " (buying power ₹" + fall.index_purchasing_power + ")"
+      cards.push({ message: "Same " + amountLabel + ", same " + horizon + ". In two made-up equity index scenarios, " +
+        scenarioSummary + " before costs. Neither outcome has an assigned probability. An index fund aims to follow an index and can lag it.",
+        source: "https://investor.sebi.gov.in/index_mutual_fund.html", label: "SEBI • Index funds" })
+    }
   } catch {
     signal?.throwIfAborted()
     cards.push({ message: "The calculator is unavailable. We can still explore how funds work." })

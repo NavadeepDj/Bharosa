@@ -48,7 +48,14 @@ export function LiveVoice({ onLine, onActive }: { onActive: (active: boolean) =>
       const { Conversation } = await import('@elevenlabs/client')
       if (!current()) return
       const response = await fetch('/voice-session', { method: 'POST' })
-      if (!response.ok) throw Error()
+      if (!response.ok) {
+        const { error } = await response.json().catch(() => ({}))
+        finish(error === 'agent_unavailable' ? 'Agent not found. Check the agent ID and ElevenLabs workspace, then restart the server.'
+          : error === 'agent_access' ? 'ElevenLabs denied access. Check the server key and agent permissions.'
+          : error === 'agent_limit' ? 'Voice request limit reached. Please try again later.'
+          : 'Could not start a voice session. Check the server connection to ElevenLabs.')
+        return
+      }
       const { signedUrl } = await response.json()
       if (!current()) return
       const session = await Conversation.startSession({
@@ -60,9 +67,14 @@ export function LiveVoice({ onLine, onActive }: { onActive: (active: boolean) =>
               body:JSON.stringify({action:'voice',kind,query,days,start,end})})
             return response.ok ? await response.text() : 'Unavailable'
           },
-          bharosa_practice: async ({ exercise }) => {
+          bharosa_practice: async ({ exercise, amount, years, rate }) => {
             if (!current() || !['hold','sell','sbi','slice','example'].includes(exercise)) return 'Unavailable'
-            const result = await fetch('/exercise/' + exercise, { method: 'POST' })
+            const body = JSON.stringify({
+              ...(typeof amount === 'number' ? { amount } : {}),
+              ...(typeof years === 'number' ? { years } : {}),
+              ...(typeof rate === 'number' && exercise === 'example' ? { rate } : {})
+            })
+            const result = await fetch('/exercise/' + exercise, { method: 'POST', body })
             return result.ok ? await result.text() : 'Unavailable'
           }
         },

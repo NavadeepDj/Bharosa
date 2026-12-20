@@ -1,7 +1,48 @@
+import { readFileSync } from "node:fs"
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js"
 import { guidance, marketTool } from "./market-tool.mjs"
 import { replay } from "./replay.mjs"
 import { savingsCards, lookupRate } from "./savings.mjs"
+
+export function loadPersona() {
+  const raw = readFileSync(new URL("./agent-persona.md", import.meta.url), "utf8")
+  const match = raw.match(/## First Message\s+([\s\S]*?)\s+## System Prompt\s+([\s\S]*)$/)
+  if (!match) throw Error("Invalid agent-persona.md structure")
+  return {
+    firstMessage: match[1].trim(),
+    prompt: match[2].trim().replace("{{MARKET_GUIDANCE}}", guidance)
+  }
+}
+
+export const practiceTool = {
+  type: "client",
+  name: "bharosa_practice",
+  expectsResponse: true,
+  description: "Run a verified practice calculation (comparing savings/FD interest, 7% inflation, and two index-fund scenarios for an example amount and years) or Meera's hold/sell rehearsal.",
+  parameters: {
+    type: "object",
+    properties: {
+      exercise: {
+        type: "string",
+        description: "Use 'sbi' or 'slice' for live savings lookup + math, 'example' for fictional or RateScan-verified rate math, or 'hold'/'sell' for Meera's rehearsal.",
+        enum: ["hold", "sell", "slice", "sbi", "example"]
+      },
+      amount: {
+        type: "number",
+        description: "Optional fictional rupee amount to illustrate (100 to 10000000, default 1000)."
+      },
+      years: {
+        type: "integer",
+        description: "Optional illustration timeframe in full years (1 to 30, default 1)."
+      },
+      rate: {
+        type: "number",
+        description: "Optional annual interest rate percentage (0 to 25) only when exercise is 'example' (for example, a bank rate retrieved via published_data)."
+      }
+    },
+    required: ["exercise"]
+  }
+}
 
 export const agentId = process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_AGENT_ID
 export async function connectAgent() {
@@ -12,14 +53,15 @@ export async function connectAgent() {
   return { signedUrl }
 }
 
-export async function voiceTool(id) {
-  if (["slice", "sbi", "example"].includes(id)) return savingsCards(id, lookupRate)
+export async function voiceTool(id, options = {}) {
+  if (["slice", "sbi", "example"].includes(id)) return savingsCards(id, lookupRate, undefined, options)
   if (["hold", "sell"].includes(id)) return replay(id, "skip")
   throw Error("Unknown exercise")
 }
 
 if (import.meta.main) {
-  if (agentId) throw Error("An agent ID is already configured.")
+  if (agentId) throw Error("An agent ID is already configured. Run core/sync-agent.mjs to update it.")
+  const { firstMessage, prompt } = loadPersona()
   const client = new ElevenLabsClient()
   try {
     const result = await client.conversationalAi.agents.create({
@@ -28,17 +70,10 @@ if (import.meta.main) {
       conversationConfig: {
         agent: {
           language: "en",
-          firstMessage: "Hi, I’m Bharosa. Let’s practise with fictional money. Please leave out personal details. What worries you about investing?",
+          firstMessage,
           prompt: {
-            prompt: `You are Bharosa, a patient educational voice coach for first-time Indian savers. Use short, original, everyday English. Ask one question per turn and wait. Never pressure anyone to invest. No personal advice, allocations, picks, predictions, orders, account details or promises. Never infer psychology from demographics. Respect an FD preference.
-Clarify whether the concern is losing value, getting cash on time, or understanding funds. Confirm your interpretation and accept corrections. Explain a SIP as a schedule and an index fund as tracking an index with risk.
-For fictional savings examples use bharosa_practice with example. Explain assumptions. Never invent figures if the tool fails.
-${guidance}
-For a rehearsal, Meera needs ten thousand rupees on day thirty. Her fictional fund falls to eight thousand two hundred on day fifteen. Ask hold or sell and why. Call bharosa_practice with the chosen action. Use only returned numbers. Distinguish sale value from bank credit. Ask about guaranteed recovery, shortfall or access according to their confirmed reasoning. Ask them to explain it back. Offer to finish.`,
-            tools: [{ type: "client", name: "bharosa_practice", expectsResponse: true,
-              description: "Run a verified practice calculation or retrieve a savings illustration.",
-              parameters: { type: "object", properties: { exercise: { type: "string", description: "Confirmed exercise", enum: ["hold","sell","slice","sbi","example"] } }, required: ["exercise"] }
-            }, marketTool]
+            prompt,
+            tools: [practiceTool, marketTool]
           }
         }
       }

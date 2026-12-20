@@ -3,6 +3,8 @@ import assert from "node:assert/strict"
 import { runCoach } from "./coach.mjs"
 import { explore } from "./conversation.mjs"
 import { calculateInterest, createRateLookup, savingsCards } from "./savings.mjs"
+import { loadPersona, practiceTool } from "./agent.mjs"
+import { syncAgent } from "./sync-agent.mjs"
 
 test("one-year nominal gain, purchasing power, and equal horizon index example", async () => {
   assert.deepEqual(await calculateInterest({ principal: 1000, annual_rate: 3, inflation: 7, index_returns: [-10] }), {
@@ -66,4 +68,65 @@ test("a corrected interpretation never contacts the proposed bank", async () => 
   await explore({ input: () => lines.shift(), infer: () => ({ tool: "slice" }), show: () => {}, lookup: () => { count++ } })
   assert.equal(lines.length, 0)
   assert.equal(count, 0)
+})
+test("custom amount, years and example rate compound accurately and guard verified banks", async () => {
+  const sbiCards = await savingsCards("sbi", async () => ({ at: 0, rate: "2.50" }), undefined, { amount: 10000, years: 3 })
+  assert.match(sbiCards[0].message, /SBI lists 2\.50%/)
+  assert.match(sbiCards[1].message, /Over 3 years, ₹10,000 earns about ₹776\.33, leaving ₹10776\.33/)
+  assert.match(sbiCards[2].message, /Same ₹10,000, same 3 years.*13310\.00.*9371\.25/)
+
+  const fdCards = await savingsCards("example", async () => assert.fail(), undefined, { amount: 25000, years: 5, rate: 6.5 })
+  assert.match(fdCards[0].message, /Using the stated rate as an illustration • 6\.5%.*Over 5 years, ₹25,000/)
+  assert.match(fdCards[1].message, /Same ₹25,000, same 5 years/)
+
+  await assert.rejects(savingsCards("sbi", async () => ({ at: 0, rate: "2.50" }), undefined, { rate: 9 }), RangeError)
+  await assert.rejects(savingsCards("example", async () => {}, undefined, { amount: 50 }), RangeError)
+  await assert.rejects(savingsCards("example", async () => {}, undefined, { years: 0 }), RangeError)
+})
+test("agent persona playbook loads behavioral mutual-fund coaching and syncs private tools", async () => {
+  const { firstMessage, prompt } = loadPersona()
+  assert.match(firstMessage, /Bharosa.*bank or FD/i)
+  assert.ok(!prompt.includes("{{MARKET_GUIDANCE}}"))
+  assert.match(prompt, /RateScan\.in/)
+  assert.match(prompt, /mutual funds/i)
+  assert.match(prompt, /Do not steer beginners into individual stocks/i)
+  assert.ok(practiceTool.parameters.properties.amount)
+  assert.ok(practiceTool.parameters.properties.years)
+  assert.ok(practiceTool.parameters.properties.rate)
+
+  const patches = []
+  let patched = false
+  const summary = await syncAgent({
+    key: "test-key",
+    id: "agent_abc123",
+    async request(url, init = {}) {
+      const method = init.method || "GET"
+      if (url.endsWith("/agents/agent_abc123") && method === "GET") {
+        return Response.json({
+          platform_settings: { auth: { enable_auth: true } },
+          conversation_config: {
+            agent: {
+              first_message: patched ? firstMessage : "Old greeting",
+              prompt: {
+                prompt: patched ? prompt : "Old prompt",
+                tool_ids: ["tool_1", "tool_2"],
+                tools: [{ name: "bharosa_practice" }, { name: "published_data" }]
+              }
+            }
+          }
+        })
+      }
+      if (url.endsWith("/tools/tool_1") && method === "GET") return Response.json({ tool_config: { name: "bharosa_practice" } })
+      if (url.endsWith("/tools/tool_2") && method === "GET") return Response.json({ tool_config: { name: "published_data" } })
+      if (method === "PATCH") {
+        patches.push({ url, body: JSON.parse(init.body) })
+        if (url.endsWith("/agents/agent_abc123")) patched = true
+        return Response.json({ ok: true })
+      }
+      throw Error("Unexpected call: " + method + " " + url)
+    }
+  })
+  assert.equal(summary.firstMessage, firstMessage)
+  assert.deepEqual(summary.tools, ["bharosa_practice", "published_data"])
+  assert.equal(patches.length, 3)
 })
