@@ -106,11 +106,12 @@ export function App() {
 }
 function Home() {
   const [coach, setCoach] = useState(false)
+  const [live, setLive] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     fetch('/config', { method: 'POST', signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((config) => setCoach(config?.model === true))
+      .then(response => response.ok ? response.json() : null)
+      .then(config => { setCoach(config?.model === true); setLive(config?.live === true) })
       .catch(() => {})
     return () => controller.abort()
   }, [])
@@ -183,6 +184,7 @@ function Home() {
                 ? 'Ask the AI coach a fictional question or try a self-guided story with pretend money.'
                 : 'Start with a question or try a decision with pretend money. You can stop at any time.'}
             </p>
+            {live && <a className="underline" href="/talk">Start a live voice conversation</a>}
             <div className="actions">
               <Button asChild size="lg">
                 <a href={coach ? '/coach' : '#questions'}>

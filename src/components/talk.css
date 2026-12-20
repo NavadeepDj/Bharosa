@@ -13,7 +13,7 @@
 .talk-right{height:88dvh;gap:18px}
 .talk [role=log]{overflow:auto;flex:1}
 .talk article{background:#f4f3ee;border-radius:18px;padding:18px;margin:0 8% 14px 0;overflow-wrap:anywhere}
-.talk article:nth-child(even){background:#ffeadf;margin-inline:8% 0}
+.talk article[data-user=true]{background:#ffeadf;margin-inline:8% 0}
 .talk strong{font-size:14px}
 .talk article button{vertical-align:middle;margin-left:10px}
 .talk article p{margin-top:6px}
