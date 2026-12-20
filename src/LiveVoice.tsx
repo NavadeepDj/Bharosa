@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mic, PhoneOff } from 'lucide-react'
 
-export function LiveVoice({ onLine }: { onLine: (user: boolean, text: string) => void }) {
+export function LiveVoice({ onLine, onActive }: { onActive: (active: boolean) => void, onLine: (user: boolean, text: string) => void }) {
   const [status, setStatus] = useState('')
   const [active, setActive] = useState(false)
   const call = useRef<{endSession: () => Promise<void>} | null>(null)
@@ -19,12 +19,14 @@ export function LiveVoice({ onLine }: { onLine: (user: boolean, text: string) =>
     const turn = ++generation.current
     if (active) {
       setActive(false)
+      onActive(false)
       setStatus('Call ended')
       void call.current?.endSession()
       call.current = null
       return
     }
     setActive(true)
+    onActive(true)
     setStatus('Connecting…')
     const current = () => turn === generation.current
     const finish = (message: string) => {
@@ -32,6 +34,7 @@ export function LiveVoice({ onLine }: { onLine: (user: boolean, text: string) =>
       generation.current++
       setStatus(message)
       setActive(false)
+      onActive(false)
       void call.current?.endSession()
       call.current = null
     }

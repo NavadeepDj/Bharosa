@@ -47,3 +47,23 @@
   outline: 2px solid var(--ink);
   outline-offset: 5px;
 }
+
+.talk { position: relative; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.talk-left a { position: absolute; top: 24px; left: 7vw; }
+.talk-left { justify-content: center; }
+.talk-center { width: 100%; }
+.talk[data-expanded=false] .talk-right { visibility: hidden; opacity: 0; }
+@media (min-width:761px) {
+  /* Half the column width plus half the gap centers the intro. */
+  .talk[data-expanded=false] .talk-center { transform: translateX(calc(50% + 3vw)); }
+  .talk[data-expanded=false] .talk-right { transform: translateX(2rem); }
+}
+@media (max-width:760px) {
+  .talk-left { padding-block: 48px; }
+  .talk[data-expanded=false] .talk-left { min-height: calc(100dvh - 40px); }
+  .talk[data-expanded=false] .talk-right { display: none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .talk-center { transition: transform 550ms cubic-bezier(.22,1,.36,1); }
+  .talk[data-expanded=true] .talk-right { transition: opacity 320ms 180ms, transform 440ms 120ms; }
+}
