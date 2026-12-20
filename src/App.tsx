@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LiveVoice } from './LiveVoice'
+import { Market } from './Market'
 import {
   ArrowRight,
   BookOpen,
@@ -134,7 +135,7 @@ export function App() {
           >
             <a href="#rehearsal">Meera’s story</a>
             <a href="#comparison">Savings vs. funds</a>
-            <a href="#cases">Learner stories</a>
+            <a href="#rates">Bank rates & NAV</a>
             <a href="#evidence">Research</a>
           </nav>
           <Button
@@ -244,6 +245,7 @@ export function App() {
           </div>
         </section>
 
+        <Market />
         {/* Three Fictional Cases */}
         <section
           id="cases"

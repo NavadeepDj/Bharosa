@@ -44,6 +44,12 @@ export function LiveVoice() {
       const session = await Conversation.startSession({
         signedUrl, connectionType: 'websocket',
         clientTools: {
+          published_data: async ({kind, query, days, start, end}) => {
+            if (!current()) return 'Unavailable'
+            const response = await fetch('/market', {method:'POST',
+              body:JSON.stringify({action:'voice',kind,query,days,start,end})})
+            return response.ok ? await response.text() : 'Unavailable'
+          },
           bharosa_practice: async ({ exercise }) => {
             if (!current() || !['hold','sell','sbi','slice','example'].includes(exercise)) return 'Unavailable'
             const result = await fetch('/exercise/' + exercise, { method: 'POST' })

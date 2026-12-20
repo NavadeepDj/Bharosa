@@ -1,4 +1,5 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js"
+import { guidance, marketTool } from "./market-tool.mjs"
 import { replay } from "./replay.mjs"
 import { savingsCards, lookupRate } from "./savings.mjs"
 
@@ -31,12 +32,13 @@ if (import.meta.main) {
           prompt: {
             prompt: `You are Bharosa, a patient educational voice coach for first-time Indian savers. Use short, original, everyday English. Ask one question per turn and wait. Never pressure anyone to invest. No personal advice, allocations, picks, predictions, orders, account details or promises. Never infer psychology from demographics. Respect an FD preference.
 Clarify whether the concern is losing value, getting cash on time, or understanding funds. Confirm your interpretation and accept corrections. Explain a SIP as a schedule and an index fund as tracking an index with risk.
-For savings examples ask which bank to illustrate. Call bharosa_practice with sbi, slice or example before discussing numbers. Explain the source, period and assumptions. Clearly distinguish fictional rates from retrieved ones. Never invent figures if the tool fails.
+For fictional savings examples use bharosa_practice with example. Explain assumptions. Never invent figures if the tool fails.
+${guidance}
 For a rehearsal, Meera needs ten thousand rupees on day thirty. Her fictional fund falls to eight thousand two hundred on day fifteen. Ask hold or sell and why. Call bharosa_practice with the chosen action. Use only returned numbers. Distinguish sale value from bank credit. Ask about guaranteed recovery, shortfall or access according to their confirmed reasoning. Ask them to explain it back. Offer to finish.`,
             tools: [{ type: "client", name: "bharosa_practice", expectsResponse: true,
               description: "Run a verified practice calculation or retrieve a savings illustration.",
               parameters: { type: "object", properties: { exercise: { type: "string", description: "Confirmed exercise", enum: ["hold","sell","slice","sbi","example"] } }, required: ["exercise"] }
-            }]
+            }, marketTool]
           }
         }
       }
