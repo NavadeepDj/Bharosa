@@ -4,6 +4,18 @@
 
 Round 1 called this **BeforeInvest**. Use **Bharosa** in the demo. This repo starts with the team's design and build brief. No app has been shipped in this handoff.
 
+## Why we ask “Why?”
+
+> “Your personal experiences with money make up maybe 0.00000001% of what’s happened in the world, but maybe 80% of how you think the world works.”
+>
+> — Morgan Housel, *The Psychology of Money*, chapter 1, “No One’s Crazy”
+
+Housel’s numbers illustrate an idea, not a measured statistic. A saver who remembers a family loss and one who remembers a boom might both tap **Hold**. What does each expect to happen next?
+
+**Our pitch** — “Two people can make the same decision for completely different reasons. Bharosa asks why, lets them correct our interpretation and gives each a chance to test their belief without risking a rupee.”
+
+Keep the outcomes fixed. Adapt the question. [Research and the hypothesis we still need to test](docs/evidence.md).
+
 ## Start now · five hours
 
 | Owner | Start here | First deliverable |
