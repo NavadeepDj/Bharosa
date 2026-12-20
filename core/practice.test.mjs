@@ -44,9 +44,10 @@ test("local practice • origin, prompt-only narration, consent before inference
   let id = ""
   const post = (path, body) => fetch(origin + path, { method: "POST", body,
     headers: { origin, "x-session": id } })
-  for (const path of ["/", "/practice.js"]) {
+  for (const path of ["/", "/coach", "/practice.js"]) {
     const response = await fetch(origin + path)
     assert.equal(response.status, 200)
+    if (path === "/coach") assert.match(response.headers.get("content-type"), /^text\/html/)
     assert.ok(!(await response.text()).includes("secret-example"))
   }
   assert.equal((await fetch(origin + "/.env")).status, 403)
