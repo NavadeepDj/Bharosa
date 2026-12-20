@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm"
 test("Exit during recording stops the simulated microphone without uploading", async () => {
   const elements = new Map(), requests = []
   let stopped = false
+  let destination
   function element() {
     return { append() {}, replaceChildren() {}, setAttribute() {}, querySelectorAll() { return [] }, focus() {} }
   }
@@ -18,7 +19,7 @@ test("Exit during recording stops the simulated microphone without uploading", a
       createElement: element
     },
     window: { addEventListener() {}, scrollTo() {}, MediaRecorder: true },
-    location: { reload() {} },
+    location: { replace(path) { destination = path } },
     navigator: { mediaDevices: { async getUserMedia() {
       return { getTracks: () => [{ stop() { stopped = true } }] }
     } } },
@@ -42,6 +43,7 @@ test("Exit during recording stops the simulated microphone without uploading", a
   elements.get("exit").onclick()
   await new Promise(resolve => setImmediate(resolve))
   assert.ok(stopped)
+  assert.equal(destination, "/")
   assert.ok(requests.includes("/exit"))
   assert.ok(!requests.includes("/listen"))
 })

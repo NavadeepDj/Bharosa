@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
   ArrowLeft,
-  GraduationCap,
+  Wallet,
   TrendingDown,
-  Signpost,
+  TrendingUp,
   Clock3,
   Menu,
   X,
@@ -32,22 +32,22 @@ import { REPO_QUOTES, THREE_CASES } from '@/data/repo-quotes'
 
 const scenes = [
   {
-    title: 'Course fee',
-    amount: '₹10,000',
-    caption: 'Meera needs this much on day 30.',
-    icon: GraduationCap,
+    title: 'Starting value',
+    amount: '₹500',
+    caption: 'Try the arrows to see two possible endings.',
+    icon: Wallet,
   },
   {
-    title: 'Day 15',
-    amount: '₹8,200',
-    caption: 'Her fund has fallen by 18%.',
+    title: 'A loss of ₹100',
+    amount: '₹400',
+    caption: 'If a ₹500 bill were due, you’d be ₹100 short.',
     icon: TrendingDown,
   },
   {
-    title: 'Your choice',
-    amount: 'Hold or sell?',
-    caption: 'Try either choice with fictional money.',
-    icon: Signpost,
+    title: 'A gain of ₹50',
+    amount: '₹550',
+    caption: 'Another ending from ₹500. A gain is possible, never promised.',
+    icon: TrendingUp,
   },
 ]
 
@@ -58,13 +58,13 @@ function StoryPreview() {
     <figure
       className="preview"
       data-page={page}
-      aria-label="Meera’s story preview"
+      aria-label="Fictional ₹500 fund example with two alternative endings"
     >
       <div className="stage">
         <div className="vinyl" aria-hidden="true" />
         <div className="sleeve">
           <div className="sleeve-label">
-            Bharosa&ensp;/&ensp;Vol. 01 <span className="barcode" />
+              Practice&ensp;/&ensp;₹500 <span className="barcode" />
           </div>
           <div className="print" key={page}>
             <div className="seal">
@@ -73,7 +73,7 @@ function StoryPreview() {
             <strong>{amount}</strong>
             <div className="sleeve-label">
               {title}
-              <span>Track 0{page + 1}</span>
+              <span>{['Start', 'Ending A', 'Ending B'][page]}</span>
             </div>
           </div>
         </div>
@@ -100,6 +100,15 @@ function StoryPreview() {
 }
 
 export function App() {
+  const [coach, setCoach] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/config', { method: 'POST', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(config => setCoach(config?.model === true))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
   const [howFundsOpen, setHowFundsOpen] = useState(false)
   const [savingsSheetOpen, setSavingsSheetOpen] = useState(false)
   const [activeCaseId, setActiveCaseId] = useState<'A' | 'B' | 'C'>('A')
@@ -154,26 +163,26 @@ export function App() {
               <i /> Practice with fictional money
             </p>
             <h1>
-              Will ₹10,000
+              What if
               <br />
-              cover my
+              my ₹500
               <br />
-              <em>course fee?</em>
+              <em>loses value?</em>
             </h1>
             <p className="summary">
-              Meera’s course fee is due in 30 days. What would you do if her
-              mutual fund lost value?
+              It takes time to save. See what a gain or a loss could mean for
+              money you might need tomorrow.
             </p>
             <div className="actions">
               <Button asChild size="lg">
-                <a href="#rehearsal">
-                  Try Meera’s story <ArrowRight size={19} />
+                <a href={coach ? '/coach' : '#comparison'}>
+                  {coach ? 'Talk to Bharosa' : 'Try ₹500 in practice'} <ArrowRight size={19} />
                 </a>
               </Button>
-              <a href="#comparison">Compare savings &amp; funds</a>
+              <a href="#rehearsal">Try Meera’s story</a>
             </div>
             <small>
-              <Clock3 size={16} /> 2 min · No sign-up · No real money
+              <Clock3 size={16} /> {coach ? 'AI coach · Fictional scripts only' : 'Self-guided · No sign-up'} · No real money
             </small>
           </div>
           <StoryPreview />
@@ -181,12 +190,13 @@ export function App() {
         <section className="practice">
           <div className="wrap story">
             <div>
-              <p className="eyebrow">01 / Interactive story</p>
+              <p className="eyebrow">01 / Self-guided story</p>
               <h2>
                 One choice,
                 <br />
                 <em>two endings.</em>
               </h2>
+              <p className="mt-5 max-w-sm text-lg">Meera needs ₹10,000 for a course in 30 days. Her fund drops to ₹8,200 halfway through.</p>
               <ul>
                 <li>
                   <MousePointerClick />

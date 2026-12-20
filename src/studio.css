@@ -336,10 +336,9 @@ h1 em:after {
   line-height: 1.22;
   margin-bottom: 1.6cqw;
 }
-[data-page='2'] strong {
-  font-size: 9.6cqw;
-  line-height: 1.525;
-}
+.hero .preview button { min-width: 48px; min-height: 48px; }
+.hero h1 { font-size: clamp(48px, 6.9vw, 94px); }
+@media(max-width:600px) { .hero h1 {font-size:13.4vw} }
 .preview figcaption {
   gap: 10px;
   justify-content: space-between;

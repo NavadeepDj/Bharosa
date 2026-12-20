@@ -138,7 +138,7 @@ function exit() {
   clear()
   id = ""
 }
-el("exit").onclick = () => { exit(); location.reload() }
+el("exit").onclick = () => { exit(); location.replace("/") }
 window.addEventListener("pagehide", exit)
 config = await post("config")
 el("privacy").hidden = !config.mic
