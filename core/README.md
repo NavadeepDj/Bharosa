@@ -1,6 +1,33 @@
 # Bharosa engine
 
-## Local voice and text demo
+## Live ElevenAgents
+
+Follow the [root quickstart](../README.md#run-the-live-voice-agent). The React homepage requests a signed connection from the local Node server. The browser registers the financial tools, so testing from an ElevenLabs dashboard alone cannot exercise the full flow.
+
+### Account setup
+
+1. In ElevenLabs, use a workspace that has access to the private Bharosa agent. Copy its agent ID from the dashboard into `ELEVENLABS_AGENT_ID`. Use your own authorised workspace key in `ELEVENLABS_API_KEY` with permission to access the agent and request signed URLs. Keep both in the root .env. Never use a VITE_ prefix.
+2. Only for a new workspace without an agent, set the key with agent creation permissions, leave the ID blank and run `node --env-file=.env core/agent.mjs` once. This creates a remote agent. Copy the printed ID assignment into .env. Do not run this for an existing team agent.
+3. Run the build and server commands in the quickstart. Restart Node after .env changes. Rebuild after frontend edits. Keep this development server on loopback.
+
+### Check it
+
+- Run `node --test core/*.test.mjs` for automated checks. These do not verify a live call.
+- In a call, try “I’ve never invested. What if I need the money tomorrow?” Then ask “Show me Meera’s story. I’d hold because I think it must recover.” Check the partial rebound leaves ₹500 missing and the lower ending leaves ₹2,400 missing.
+- Ask “Show a fictional savings example.” Check that ₹1,000 at 3% annually earns ₹30 in one year. Bank lookups may fall back to a clearly fictional rate.
+- End the call and check that microphone capture stops. Never share signed URLs, personal balances or account details.
+
+### Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| No voice button | Build the React app, load the root URL on port 8787 and restart with both variables set. Vite alone lacks the Node routes. |
+| Connection fails | Check microphone permission, workspace access, key permissions, agent ID and available credits. A working speech key alone does not establish agent access. |
+| Port in use | Check whether Bharosa is already running. Stop that instance before restarting it. |
+| Calculator unavailable | Run `python --version` in the server terminal. Check that Python is on PATH. |
+| Text coach unavailable | The separate /coach flow uses the BHAROSA_* model settings below. These are optional for live voice. |
+
+## Separate text and recorded-clip demo
 
 Use Node 24.5 or later and Python 3.11+ on PATH as `python` for the savings calculator.
 From the repository root in PowerShell, create the
@@ -17,7 +44,7 @@ Use a model that follows strict JSON instructions. Restart after edits.
 node --env-file=.env core/server.mjs
 ```
 
-Open [local practice](http://127.0.0.1:8787). This single-session development
+Open [local practice](http://127.0.0.1:8787/coach). This single-session development
 server binds only to loopback. Starting again replaces the session. Sessions
 expire after ten minutes. Keep this server private.
 

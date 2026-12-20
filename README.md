@@ -1,5 +1,25 @@
 # Bharosa
 
+## Run the live voice agent
+
+Use Node 24.5+ with npm, Python 3.11+ available as `python` for savings calculations, and a browser with a microphone. From the repository root in PowerShell, run
+
+```powershell
+npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+In the local `.env`, set **ELEVENLABS_API_KEY** and **ELEVENLABS_AGENT_ID** for the same ElevenLabs workspace. Get access to the existing private Bharosa agent from the team. Never commit credentials. Live voice uses the agent’s configured model and voice. No separate ChatGPT key is needed.
+
+```powershell
+npm run build
+node --env-file=.env core/server.mjs
+```
+
+Open [Bharosa on localhost](http://127.0.0.1:8787/), select **Start voice conversation** and allow the microphone. Use fictional examples only. Audio goes to ElevenLabs and calls may use credits. Select **End voice call** when finished. Stop the server with Ctrl+C.
+
+[Agent setup, test scripts and troubleshooting](core/README.md#live-elevenagents) · [Environment template](.env.example)
+
 [Start here for the UX handoff, conversation scripts and screenshots](docs/handoff/START-HERE.md)
 
 [Local text and optional voice practice](core/README.md) · [Environment template](.env.example)
