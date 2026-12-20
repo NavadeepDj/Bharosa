@@ -1,5 +1,7 @@
 # Bharosa
 
+[Start here for the UX handoff, conversation scripts and screenshots](docs/handoff/START-HERE.md)
+
 [Local text and optional voice practice](core/README.md) · [Environment template](.env.example)
 
 **Core prototype update** — [Run the AI coach and tests](core/README.md). The personalised path now requires a model for discovery, interpretation, planning and teach-back. The original five-hour brief below describes the fixed practice baseline. Its manual fallback, one-label model contract and two-ending limit apply to that baseline. In coaching, Meera's two prices stay fixed and the model selects a separate follow-up exercise. The Paytm surface and mobile integration remain proposed.
