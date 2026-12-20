@@ -1,5 +1,6 @@
 const el = id => document.getElementById(id)
 const controls = el("controls"), cards = el("cards"), notice = el("notice")
+let listenButton
 let id = "", config, recorder, audio, generation = 0
 async function post(path, body) {
   const response = await fetch("/" + path, { method: "POST", headers: { "X-Session": id }, body })
@@ -7,6 +8,7 @@ async function post(path, body) {
   return path === "speak" ? response.blob() : response.json()
 }
 function stopAudio() {
+  if (listenButton) listenButton.textContent = "Listen to coach"
   if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); audio = null }
 }
 function clear() {
@@ -44,10 +46,11 @@ function card({ message, outcome, source, label }) {
   for (const end of outcome?.endings ?? []) {
     const row = document.createElement("p")
     row.textContent = (end.path === "fall" ? "Further fall" : "Rebound") +
-      " · ₹" + end.value + " · ₹" + end.gap + " short" +
-      (outcome.choice === "sell" ? " (if held ₹" + end.ifHeld + ")" : "")
+      " · ₹" + end.value.toLocaleString("en-IN") + " · ₹" + end.gap.toLocaleString("en-IN") + " short of the ₹10,000 fee" +
+      (outcome.choice === "sell" ? " (if held ₹" + end.ifHeld.toLocaleString("en-IN") + ")" : "")
     article.append(row)
   }
+  if (outcome) article.append("Bank credit timing depends on the scheme’s payout terms.")
   cards.append(article)
 }
 function voiceInput(field) {
@@ -63,18 +66,34 @@ function voiceInput(field) {
       if (turn !== generation) { stream.getTracks().forEach(t => t.stop()); return }
       const rec = recorder = new MediaRecorder(stream)
       const chunks = []
+      let discarded = false
+      const discard = button("Discard recording", () => {
+        discarded = true
+        if (rec.state === "recording") rec.stop()
+      })
+      const started = Date.now()
+      const tick = () => {
+        if (turn !== generation || rec.state !== "recording") return
+        notice.textContent = "Recording · " + Math.floor((Date.now()-started)/1000) + " / 20 seconds"
+        clock = setTimeout(tick, 1000)
+      }
+      let clock
       rec.ondataavailable = e => chunks.push(e.data)
       const timer = setTimeout(() => { if (rec.state === "recording") rec.stop() }, 20000)
       rec.onstop = async () => {
         clearTimeout(timer)
+        clearTimeout(clock)
         stream.getTracks().forEach(t => t.stop())
         if (turn !== generation) return
+        discard.remove()
+        if (discarded) { lock(false); mic.textContent = "Record a reply"; notice.textContent = "Recording discarded."; return }
         lock(true)
-        notice.textContent = "Transcribing…"
+        notice.textContent = "Turning your recording into text…"
         try {
           const result = await post("listen", new Blob(chunks, { type: rec.mimeType }))
           if (turn !== generation) return
           field.value = result.text
+          field.oninput()
           notice.textContent = "Review your words and edit before sending."
         } catch {
           if (turn === generation) notice.textContent = "Couldn’t transcribe. You can type your reply."
@@ -85,7 +104,7 @@ function voiceInput(field) {
       rec.start()
       mic.disabled = false
       mic.textContent = "Stop and transcribe"
-      notice.textContent = "Recording up to 20 seconds. Exit to discard."
+      tick()
     } catch {
       stream?.getTracks().forEach(t => t.stop())
       if (turn === generation) { lock(false); notice.textContent = "Microphone unavailable. You can type instead." }
@@ -95,7 +114,7 @@ function voiceInput(field) {
 async function advance(path, value) {
   clear()
   const turn = generation
-  el("prompt").textContent = "One moment…"
+  el("prompt").textContent = path === "start" ? "Opening your practice…" : "Preparing the next step…"
   let result
   try { result = await post(path, value) }
   catch { result = { status: "expired", message: "Session interrupted. Start again when you’re ready." } }
@@ -105,14 +124,17 @@ async function advance(path, value) {
   el("prompt").textContent = result.prompt || result.message || "Let’s pause here."
   el("prompt").focus()
   window.scrollTo(0, 0)
-  if (result.status) { id = ""; button("Practise again", () => advance("start")); return }
-  if (config.speaker) button("Listen to coach", async () => {
+  if (result.status) { id = ""; button(result.status === "unavailable" ? "Retry coaching" : "Practise again", () => advance("start")); return }
+  if (config.speaker) listenButton = button("Listen to coach", async () => {
+    if (audio) { stopAudio(); return }
     lock(true)
     stopAudio()
     try {
       const blob = await post("speak")
       if (turn !== generation) return
       audio = new Audio(URL.createObjectURL(blob))
+      audio.onended = stopAudio
+      listenButton.textContent = "Stop playback"
       await audio.play()
     } catch { if (turn === generation) notice.textContent = "Audio unavailable. Read the question above." }
     finally { if (turn === generation) lock(false) }
@@ -121,10 +143,14 @@ async function advance(path, value) {
     for (const [key, label] of Object.entries(result.options)) button(label, () => advance("answer", key))
   } else {
     const field = document.createElement("textarea")
+    field.value = ""
     field.rows = 3
     field.placeholder = "Your answer · up to 160 characters"
     field.setAttribute("aria-labelledby", "prompt")
-    controls.append(field)
+    const count = document.createElement("small")
+    field.oninput = () => { count.textContent = (160 - field.value.length) + " characters remaining" }
+    field.oninput()
+    controls.append(field, count)
     voiceInput(field)
     button("Send answer", () => {
       const text = field.value.trim()
@@ -140,7 +166,11 @@ function exit() {
 }
 el("exit").onclick = () => { exit(); location.replace("/") }
 window.addEventListener("pagehide", exit)
-config = await post("config")
+config = await post("config").catch(() => ({}))
 el("privacy").hidden = !config.mic
-if (config.model) button("Try a story", () => advance("start"), true)
-else notice.textContent = "Set BHAROSA_CHAT_URL and BHAROSA_MODEL in .env, then restart the local server."
+if (config.model) button("Start guided practice", () => advance("start"), true)
+else {
+  el("mode").textContent = "Guided practice unavailable"
+  el("prompt").textContent = "You can still try the self-guided story."
+  button("Retry connection", () => location.reload())
+}

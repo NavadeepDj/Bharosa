@@ -51,14 +51,14 @@ export function practiceServer({ model, voice, history = false }) {
   const server = createServer(async (req, res) => {
     const host = "127.0.0.1:" + server.address().port
     res.setHeader("Cache-Control", "no-store")
-    res.setHeader("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+    res.setHeader("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
     const send = data => {
       res.setHeader("Content-Type", "application/json")
       res.end(JSON.stringify(data))
     }
     function fail(code) { res.writeHead(code).end() }
     if (req.headers.host !== host) return fail(403)
-    if (req.method === "GET" && req.url === "/" && existsSync(home)) {
+    if (req.method === "GET" && [ "/", "/talk" ].includes(req.url) && existsSync(home)) {
       res.setHeader("Content-Type", "text/html; charset=utf-8")
       res.setHeader("Content-Security-Policy", "default-src 'self'; connect-src 'self' wss://*.elevenlabs.io https://*.elevenlabs.io; media-src 'self' blob:; worker-src 'self' blob:; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'")
       return res.end(readFileSync(home))
@@ -70,7 +70,7 @@ export function practiceServer({ model, voice, history = false }) {
       return res.end(readFileSync(file))
     }
     if (req.method === "GET" && ["/", "/coach", "/practice.js"].includes(req.url)) {
-      res.setHeader("Content-Type", req.url === "/" ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8")
+      res.setHeader("Content-Type", req.url !== "/practice.js" ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8")
       return res.end(req.url === "/practice.js" ? script : page)
     }
     if (req.method !== "POST" || req.headers.origin !== "http://" + host) return fail(403)

@@ -4,22 +4,42 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bharosa · Practice</title>
 <style>
-*{box-sizing:border-box}body{background:#f9f6ed;color:#123f3b;font:17px/1.5 system-ui;margin:0}
-main{max-width:620px;margin:auto;padding:1.3rem}header{display:flex;align-items:center;justify-content:space-between}
-h1{font:normal 2rem/1.2 Georgia,serif}button,textarea{font:inherit;border:1px solid #34635b;border-radius:12px;padding:12px 16px;margin:5px 4px 5px 0;color:inherit;background:white;min-height:48px}
-button{cursor:pointer}button:hover{background:#dcece4}button:disabled{opacity:.5}
-.primary{background:#154f47;color:white}.primary:hover{background:#24675d}
-textarea{width:100%}article{background:white;padding:1rem;border-left:4px solid #d68f3f;margin:1rem 0}
-a,small{color:#37635e}small{display:block}#notice{color:#824018}p{margin:.5rem 0}
+*{box-sizing:border-box}
+body{background:#f1eee4;color:#151612;font:17px/1.55 "Public Sans",system-ui,sans-serif;margin:0}
+main{max-width:640px;margin:auto;padding:0 20px 40px}
+header{display:flex;position:sticky;top:0;z-index:1;background:#f1eee4;align-items:center;gap:12px;justify-content:space-between;padding:14px 0;border-bottom:1px solid #15161240}
+header b{font-size:24px;letter-spacing:-.065em}
+header b:before{content:"✹";color:#b34724;margin-right:5px}
+header small{font-size:12px}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.045em;line-height:1.16;outline:none}
+button,textarea{font:inherit;border:1px solid;border-radius:12px;padding:12px 16px;color:inherit;background:#faf8f0;min-height:48px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:#e8e5d9}
+button:disabled{opacity:.55}
+.primary{background:#151612;color:#f1eee4}
+.primary:hover{background:#34352f}
+header button{border-radius:32px;padding:8px 14px;background:transparent}
+#controls{display:flex;flex-wrap:wrap;gap:10px}
+#controls button{flex:1 1 155px}
+textarea{width:100%;resize:vertical}
+article{background:#faf8f0;padding:18px;border-radius:14px;border-left:5px solid #ff8960;margin:1rem 0}
+article p{background:#e8e5d9;border-radius:10px;padding:12px;font-variant-numeric:tabular-nums}
+a{color:inherit;display:inline-flex;align-items:center;min-height:48px;font-weight:600}
+small{display:block;color:#504f47}#notice{color:#803618}p{margin:.5rem 0}
+#controls small{width:100%}
+[hidden]{display:none}
+.eyebrow{margin:26px 0 14px;text-transform:uppercase;font:600 .75rem monospace;letter-spacing:.09em}
+@media(max-width:450px){header{gap:6px}header b{font-size:20px}header small{max-width:100px}}
+@media(prefers-reduced-motion:no-preference){article,#controls>*{animation:enter .25s ease-out}@keyframes enter{from{opacity:0;transform:translateY(5px)}}}
 </style>
 <main>
 <header><b>Bharosa</b><small>Practice • fictional money</small><button id="exit">Exit</button></header>
-<section id="cards"></section>
+<p class="eyebrow" id="mode">Guided practice</p><section id="cards" aria-live="polite"></section>
 <h1 id="prompt" tabindex="-1">What’s on your mind about investing?</h1>
 <div id="controls"></div>
 <p id="notice" role="status"></p>
-<hr>
-<small>Use fictional lines only. Typed answers go to the configured AI service. Leave out personal and account details. No money moves here.</small>
+<a href="/#rehearsal">Switch to the self-guided story →</a><hr>
+<small>Use fictional lines only. Practice expires after 10 minutes. Typed answers go to the configured AI service. Leave out personal and account details. No money moves here.</small>
 <small id="privacy" hidden>Voice is optional. Stopping a recording sends up to 20 seconds of audio to ElevenLabs. Check the transcript before submitting. Listen sends the coach’s explanation and question for AI narration. Provider charges may apply.</small>
 </main>
 <script type="module" src="/practice.js"></script>
