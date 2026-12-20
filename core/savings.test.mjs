@@ -3,6 +3,20 @@ import assert from "node:assert/strict"
 import { runCoach } from "./coach.mjs"
 import { explore } from "./conversation.mjs"
 import { calculateInterest, createRateLookup, savingsCards } from "./savings.mjs"
+
+test("voice gives only the requested figure and never substitutes a fictional bank quote", async () => {
+  const opts = { voice: true, amount: 50000, years: 3 }
+  const quote = async () => ({ rate: "6", at: 0 })
+  for (const [focus, number] of [["inflation", "₹1,136 less"], ["balance", "₹59,860"], ["interest", "₹9,860"]]) {
+    const { answer } = await savingsCards("slice", quote, undefined, { ...opts, focus })
+    assert.ok(answer.includes(number))
+    assert.equal(answer.match(/₹/g).length, 1)
+    assert.ok(answer.split(/\s+/).length <= 35)
+    assert.doesNotMatch(answer, /index|fund/i)
+  }
+  const missing = await savingsCards("slice", async () => { throw Error() }, undefined, opts)
+  assert.doesNotMatch(missing.answer, /%|₹/)
+})
 import { loadPersona, practiceTool } from "./agent.mjs"
 import { syncAgent } from "./sync-agent.mjs"
 
@@ -85,7 +99,8 @@ test("custom amount, years and example rate compound accurately and guard verifi
 })
 test("agent persona playbook loads behavioral mutual-fund coaching and syncs private tools", async () => {
   const { firstMessage, prompt } = loadPersona()
-  assert.match(firstMessage, /Bharosa.*bank or FD/i)
+  assert.match(firstMessage, /Bharosa.*saving or investing/i)
+  assert.ok(firstMessage.split(/\s+/).length < 20)
   assert.ok(!prompt.includes("{{MARKET_GUIDANCE}}"))
   assert.match(prompt, /RateScan\.in/)
   assert.match(prompt, /mutual funds/i)

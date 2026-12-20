@@ -67,9 +67,10 @@ export function LiveVoice({ onLine, onActive }: { onActive: (active: boolean) =>
               body:JSON.stringify({action:'voice',kind,query,days,start,end})})
             return response.ok ? await response.text() : 'Unavailable'
           },
-          bharosa_practice: async ({ exercise, amount, years, rate }) => {
+          bharosa_practice: async ({ exercise, amount, years, rate, focus }) => {
             if (!current() || !['hold','sell','sbi','slice','example'].includes(exercise)) return 'Unavailable'
             const body = JSON.stringify({
+              focus,
               ...(typeof amount === 'number' ? { amount } : {}),
               ...(typeof years === 'number' ? { years } : {}),
               ...(typeof rate === 'number' && exercise === 'example' ? { rate } : {})

@@ -18,10 +18,15 @@ export const practiceTool = {
   type: "client",
   name: "bharosa_practice",
   expectsResponse: true,
-  description: "Run a verified practice calculation (comparing savings/FD interest, 7% inflation, and two index-fund scenarios for an example amount and years) or Meera's hold/sell rehearsal.",
+  description: "Answer just the requested savings question or run Meera’s rehearsal.",
   parameters: {
     type: "object",
     properties: {
+      focus: {
+        type: "string",
+        enum: ["balance", "interest", "inflation", "comparison"],
+        description: "Use inflation for purchasing power. Use comparison only if the user explicitly asks about index funds."
+      },
       exercise: {
         type: "string",
         description: "Use 'sbi' or 'slice' for live savings lookup + math, 'example' for fictional or RateScan-verified rate math, or 'hold'/'sell' for Meera's rehearsal.",
@@ -54,7 +59,7 @@ export async function connectAgent() {
 }
 
 export async function voiceTool(id, options = {}) {
-  if (["slice", "sbi", "example"].includes(id)) return savingsCards(id, lookupRate, undefined, options)
+  if (["slice", "sbi", "example"].includes(id)) return savingsCards(id, lookupRate, undefined, { ...options, voice: true })
   if (["hold", "sell"].includes(id)) return replay(id, "skip")
   throw Error("Unknown exercise")
 }

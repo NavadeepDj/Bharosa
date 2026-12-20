@@ -135,6 +135,7 @@ export async function savingsCards(bank, lookup, signal, options = {}) {
         source: spec.source, label: spec.name + " savings terms" })
     } catch {
       signal?.throwIfAborted()
+      if (options.voice) return { answer: "I couldn’t verify the " + spec.name + " savings rate. Would you like a fictional example?" }
       cards.push({ message: "I couldn’t verify the current " + spec.name + " rate. Let’s use an unrelated fictional example.",
         source: bank === "sbi" ? "https://sbi.bank.in/en/web/interest-rates" : spec.source,
         label: spec.name + " rates" })
@@ -142,6 +143,27 @@ export async function savingsCards(bank, lookup, signal, options = {}) {
   }
   try {
     const input = { principal, annual_rate: rate, inflation: 7, years, compounds_per_year: frequency }
+    if (options.voice && options.focus !== "comparison") {
+      const result = await calculateInterest(input, signal)
+      const term = years === 1 ? "one year" : years + " years"
+      const assumption = bank === "example" ? "At an illustrative " + rate + "% a year" :
+        "If " + banks[bank].name + " stays at " + rate + "% a year"
+      const rupees = n => formatRupees(Math.abs(Number(n)) < 1 ? Math.abs(Number(n)) : Math.round(Math.abs(Number(n))))
+      let answer
+      if (options.focus === "inflation") {
+        const delta = Number(result.real_change)
+        const effect = delta === 0 ? "your buying power would stay the same" :
+          "you’d have about " + rupees(delta) + (delta < 0 ? " less" : " more") + " buying power in today’s money"
+        const conditions = bank === "example" ? "Assuming " + rate + "% interest and 7% inflation each year" :
+          assumption + " and we assume 7% annual inflation"
+        answer = conditions + ", " + effect + " after " + term + "."
+      } else if (options.focus === "interest") {
+        answer = assumption + ", you’d earn about " + rupees(result.interest) + " in interest over " + term + " before tax."
+      } else {
+        answer = assumption + ", you’d have about " + rupees(result.balance) + " after " + term + " before tax."
+      }
+      return { answer }
+    }
     const upPath = Array(years).fill(10)
     const downPath = years === 1 ? [-10] : [-15, ...Array(years - 1).fill(5)]
     const [result, fall] = await Promise.all([upPath, downPath].map(path =>
