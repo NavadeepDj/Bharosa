@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LiveVoice } from './LiveVoice'
 import {
   ArrowRight,
   BookOpen,
@@ -101,11 +102,12 @@ function StoryPreview() {
 
 export function App() {
   const [coach, setCoach] = useState(false)
+  const [live, setLive] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     fetch('/config', { method: 'POST', signal: controller.signal })
       .then(response => response.ok ? response.json() : null)
-      .then(config => setCoach(config?.model === true))
+      .then(config => { setCoach(config?.model === true); setLive(config?.live === true) })
       .catch(() => {})
     return () => controller.abort()
   }, [])
@@ -173,6 +175,7 @@ export function App() {
               It takes time to save. See what a gain or a loss could mean for
               money you might need tomorrow.
             </p>
+            {live && <LiveVoice />}
             <div className="actions">
               <Button asChild size="lg">
                 <a href={coach ? '/coach' : '#comparison'}>
