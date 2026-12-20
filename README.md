@@ -8,7 +8,7 @@ Run the built site through the local Node server below and open [Bank rates & NA
 
 The Mutual funds tab uses [MFapi](https://www.mfapi.in/) for paginated listings, name search, latest published NAV and date-range history. Confirm the scheme code and plan. An old NAV can belong to an inactive scheme. The provider data is separate from fictional practice. Responses are cached in memory for 15 minutes. Review data rights, permissions and educational-use rules before public deployment.
 
-The private agent uses the published_data client tool. For a previous Bharosa agent missing this tool, run `node --env-file=.env core/connect-market.mjs` once with agent and tool management permissions. This updates the remote agent. New agents provisioned with core/agent.mjs include the tool. Voice summaries limit the number of records. Use the dashboard for full details.
+The private agent persona and five-stage behavioural coaching playbook live in `core/agent-persona.md` and use the `bharosa_practice` and `published_data` client tools. After editing `core/agent-persona.md` or tool schemas, run `node --env-file=.env core/sync-agent.mjs` to update and verify the remote ElevenLabs agent. (For older agents missing only the market tool, `core/connect-market.mjs` also remains available.) New agents provisioned with `core/agent.mjs` load `core/agent-persona.md` automatically. Voice summaries limit the number of records. Use the dashboard for full details.
 
 ## Run the live voice agent
 

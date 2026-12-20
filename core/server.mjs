@@ -77,8 +77,29 @@ export function practiceServer({ model, voice, history = false }) {
     try {
       if (req.url === "/market") return send(await marketResponse(req))
       if (req.url === "/config") return send({ model: !!model, mic: !!voice, speaker: !!voice?.speak, ...(agentId && { live: true }) })
-      if (agentId && req.url === "/voice-session") return send(await connectAgent())
-      if (agentId && req.url.startsWith("/exercise/")) return send(await voiceTool(req.url.slice(10)))
+      if (agentId && req.url === "/voice-session") {
+        try {
+          return send(await connectAgent())
+        } catch (error) {
+          const reason = error.statusCode === 404 ? "agent_unavailable"
+            : [401,403].includes(error.statusCode) ? "agent_access"
+            : error.statusCode === 429 ? "agent_limit" : "agent_connection"
+          res.statusCode = 502
+          return send({ error: reason })
+        }
+      }
+      if (agentId && req.url.startsWith("/exercise/")) {
+        const chunks = []
+        let size = 0
+        for await (const chunk of req) {
+          size += chunk.length
+          if (size > 512) return fail(413)
+          chunks.push(chunk)
+        }
+        const raw = Buffer.concat(chunks).toString().trim()
+        const options = raw ? JSON.parse(raw) : {}
+        return send(await voiceTool(req.url.slice(10), options))
+      }
       if (req.url === "/start") return begin(send)
       const s = session
       if (!s || req.headers["x-session"] !== s.id) return fail(409)

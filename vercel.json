@@ -1,0 +1,11 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/config", "destination": "/api/config" },
+    { "source": "/market", "destination": "/api/market" },
+    { "source": "/voice-session", "destination": "/api/voice-session" },
+    { "source": "/exercise/:id", "destination": "/api/exercise?id=:id" },
+    { "source": "/talk", "destination": "/index.html" }
+  ]
+}
