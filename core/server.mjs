@@ -5,6 +5,7 @@ import { runCoach } from "./coach.mjs"
 import { createModel } from "./model.mjs"
 import { createVoice } from "./voice.mjs"
 import { explore } from "./conversation.mjs"
+import { agentId, connectAgent, voiceTool } from "./agent.mjs"
 
 const page = readFileSync(new URL("./practice.html", import.meta.url))
 const script = readFileSync(new URL("./practice.js", import.meta.url))
@@ -58,7 +59,7 @@ export function practiceServer({ model, voice, history = false }) {
     if (req.headers.host !== host) return fail(403)
     if (req.method === "GET" && req.url === "/" && existsSync(home)) {
       res.setHeader("Content-Type", "text/html; charset=utf-8")
-      res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'")
+      res.setHeader("Content-Security-Policy", "default-src 'self'; connect-src 'self' wss://*.elevenlabs.io https://*.elevenlabs.io; media-src 'self' blob:; worker-src 'self' blob:; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'")
       return res.end(readFileSync(home))
     }
     if (req.method === "GET" && /^\/(assets\/[\w-]+\.(js|css|png|svg)|course\.svg|two-learners\.png|favicon\.svg)$/.test(req.url)) {
@@ -73,7 +74,9 @@ export function practiceServer({ model, voice, history = false }) {
     }
     if (req.method !== "POST" || req.headers.origin !== "http://" + host) return fail(403)
     try {
-      if (req.url === "/config") return send({ model: !!model, mic: !!voice, speaker: !!voice?.speak })
+      if (req.url === "/config") return send({ model: !!model, mic: !!voice, speaker: !!voice?.speak, ...(agentId && { live: true }) })
+      if (agentId && req.url === "/voice-session") return send(await connectAgent())
+      if (agentId && req.url.startsWith("/exercise/")) return send(await voiceTool(req.url.slice(10)))
       if (req.url === "/start") return begin(send)
       const s = session
       if (!s || req.headers["x-session"] !== s.id) return fail(409)
