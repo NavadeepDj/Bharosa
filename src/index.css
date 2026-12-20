@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@import "./studio.css";
+
+@theme {
+  --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: Georgia, serif;
+}
+
+:root {
+  --background: #f1eee4;
+  --foreground: #151612;
+  --card: #f1eee4;
+  --card-foreground: #151612;
+  --popover: #f1eee4;
+  --popover-foreground: #151612;
+  --primary: #151612;
+  --primary-foreground: #f1eee4;
+  --secondary: #e8e5d9;
+  --secondary-foreground: #151612;
+  --muted: #e8e5d9;
+  --muted-foreground: #54544b;
+  --accent: #e8e5d9;
+  --accent-foreground: #151612;
+  --destructive: #a03517;
+  --destructive-foreground: #f1eee4;
+  --border: #c9c6ba;
+  --input: #c9c6ba;
+  --ring: #151612;
+  --radius: 0.75rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4d8 #f1eee4;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: #151612;
+    color: #f1eee4;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes bharosa-step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bharosa-step-enter {
+  animation: bharosa-step-enter 260ms var(--ease-out-expo) both;
+}
+
+.bharosa-meter-fill {
+  transform-origin: left center;
+  transition: transform 420ms var(--ease-out-expo);
+}
+
+.bharosa-card-lift {
+  transition:
+    transform 200ms var(--ease-out-expo),
+    box-shadow 200ms var(--ease-out-expo),
+    border-color 200ms var(--ease-out-expo);
+}
+
+.bharosa-card-lift:hover {
+  border-color: #a1a1aa;
+  box-shadow: 0 8px 24px -10px rgba(9, 9, 11, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bharosa-step-enter {
+    animation: none;
+  }
+
+  .bharosa-meter-fill {
+    transition: none;
+  }
+
+  .bharosa-card-lift {
+    transition: border-color 150ms ease;
+  }
+}
+

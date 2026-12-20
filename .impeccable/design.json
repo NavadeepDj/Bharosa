@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "Bharosa",
+  "mode": "persuade+operate",
+  "palette": {
+    "background": "#f7f6f2",
+    "surface": "#ffffff",
+    "primary": "#0e4d4e",
+    "primaryHover": "#0a3a3b",
+    "foreground": "#102a2b",
+    "mutedForeground": "#465d5e",
+    "muted": "#efece4",
+    "secondary": "#eae6dc",
+    "border": "#ddd8cc",
+    "inputBorder": "#d5cfc1",
+    "tealTint": "#e5efe9",
+    "tealBorder": "#b9d6d0",
+    "warmText": "#8c3d07",
+    "warmSurface": "#fdf5ea",
+    "warmBorder": "#e6c7a3",
+    "destructive": "#9f2d20"
+  },
+  "typography": {
+    "display": "Source Serif 4",
+    "sans": "Public Sans",
+    "tabularNumerals": true
+  },
+  "radii": {
+    "card": "0.75rem",
+    "button": "0.5rem",
+    "figure": "1rem",
+    "badge": "9999px"
+  },
+  "accessibility": {
+    "minTapTargetPx": 48,
+    "focusOutline": "2px solid #0e4d4e",
+    "focusOffset": "2px"
+  }
+}
